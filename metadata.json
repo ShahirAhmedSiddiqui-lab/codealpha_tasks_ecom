@@ -1,0 +1,6 @@
+{
+  "name": "Bloop",
+  "description": "Bloop Karo, Shop Karo — Fast, friendly everyday online store for mobiles, electronics, fashion, home & living, beauty, and groceries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
