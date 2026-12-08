@@ -19,9 +19,15 @@ export function LoginPage() {
 
   const from = (location.state as { from?: string } | null)?.from || '/';
 
+  const resolveLoginTarget = (role: string) => {
+    if (role === 'admin') {
+      return from.startsWith('/admin') ? from : '/admin';
+    }
+    return from === '/checkout' ? '/checkout' : '/';
+  };
+
   if (user) {
-    const target = user.role === 'admin' ? (from.startsWith('/admin') ? from : '/admin') : from;
-    return <Navigate to={target} replace />;
+    return <Navigate to={resolveLoginTarget(user.role)} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,8 +37,7 @@ export function LoginPage() {
     try {
       const loggedIn = await login(email, password);
       showToast(`Welcome back, ${loggedIn.name.split(' ')[0]}!`);
-      const target = loggedIn.role === 'admin' ? (from.startsWith('/admin') ? from : '/admin') : from;
-      navigate(target, { replace: true });
+      navigate(resolveLoginTarget(loggedIn.role), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password');
     } finally {

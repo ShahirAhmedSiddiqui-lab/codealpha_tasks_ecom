@@ -310,7 +310,9 @@ export function ProductImage({
   lazy = false,
 }: ProductImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const failed = Boolean(src && failedSrc === src);
+  const isLoaded = Boolean(src && loadedSrc === src);
 
   const stopEvent = (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -351,8 +353,11 @@ export function ProductImage({
           draggable={false}
           onContextMenu={stopEvent}
           onDragStart={stopEvent}
+          onLoad={() => setLoadedSrc(src)}
           onError={() => setFailedSrc(src)}
-          className={`w-full h-full object-contain pointer-events-none select-none ${className}`}
+          className={`w-full h-full object-contain pointer-events-none select-none transition-opacity duration-200 ${
+            priority || isLoaded ? 'opacity-100' : 'opacity-90'
+          } ${className}`}
         />
         <div
           aria-hidden="true"

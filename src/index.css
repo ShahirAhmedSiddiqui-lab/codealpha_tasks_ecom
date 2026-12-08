@@ -21,9 +21,14 @@
   --brand-border: #E5E9F0;
   --accent-discount: #FF8A00;
   --brand-gradient: linear-gradient(135deg, #1E6BFF 0%, #00C6FF 100%);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: var(--font-sans);
     color: var(--brand-navy);
@@ -49,21 +54,62 @@
   background: linear-gradient(135deg, #1E6BFF 0%, #00C6FF 100%);
 }
 
+.bloop-gradient-hover {
+  transition: transform 160ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), opacity 160ms ease;
+}
+
 .bloop-gradient-hover:hover {
   background: linear-gradient(135deg, #1659DB 0%, #00B2E8 100%);
 }
 
 .bloop-card-shadow {
   box-shadow: 0 2px 12px rgba(10, 26, 58, 0.05);
-  transition: box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 220ms var(--ease-out-expo),
+    transform 220ms var(--ease-out-expo),
+    border-color 200ms var(--ease-out-expo);
 }
 
 .bloop-card-shadow:hover {
-  box-shadow: 0 12px 28px rgba(10, 26, 58, 0.1);
+  box-shadow: 0 14px 32px rgba(10, 26, 58, 0.1);
 }
 
+/* Tactile button press & subtle hover lift */
+.bloop-btn-press {
+  transition: transform 150ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.bloop-btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Nav link animated underline */
+.bloop-nav-link {
+  position: relative;
+}
+
+.bloop-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #1E6BFF;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+.bloop-nav-link:hover::after,
+.bloop-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* Keyframes (compositor-only: transform & opacity) */
 @keyframes bloopFadeSlideUp {
   from {
     opacity: 0;
@@ -75,8 +121,159 @@
   }
 }
 
+@keyframes bloopDropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bloopDrawerLeft {
+  from {
+    opacity: 0.7;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bloopDrawerUp {
+  from {
+    opacity: 0.7;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bloopBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bloopFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03);
+  }
+}
+
+@keyframes bloopSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes bloopPop {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bloopShimmerWave {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
 .bloop-reveal {
-  animation: bloopFadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bloopFadeSlideUp 260ms var(--ease-out-expo) both;
+}
+
+.bloop-stagger-card {
+  animation: bloopFadeSlideUp 280ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger-index, 0) * 28ms);
+}
+
+.bloop-dropdown-in {
+  animation: bloopDropdownIn 180ms var(--ease-out-expo) both;
+  transform-origin: top center;
+}
+
+.bloop-drawer-left {
+  animation: bloopDrawerLeft 240ms var(--ease-out-expo) both;
+}
+
+.bloop-drawer-up {
+  animation: bloopDrawerUp 240ms var(--ease-out-expo) both;
+}
+
+.bloop-backdrop-in {
+  animation: bloopBackdropFade 180ms ease-out both;
+}
+
+.bloop-float-slow {
+  animation: bloopFloatSlow 7s ease-in-out infinite;
+}
+
+.bloop-float-slow-alt {
+  animation: bloopFloatSlow 9s ease-in-out infinite reverse;
+}
+
+.bloop-badge-pop {
+  animation: bloopPop 260ms var(--ease-out-expo) both;
+}
+
+/* Shimmer overlay for skeletons */
+.bloop-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.bloop-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  animation: bloopShimmerWave 1.35s ease-in-out infinite;
+}
+
+/* Sheen effect on primary hero CTA */
+.bloop-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.bloop-cta-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(30, 107, 255, 0.14), transparent);
+  transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+}
+
+.bloop-cta-sheen:hover::after {
+  animation: bloopSheen 650ms var(--ease-out-expo);
 }
 
 .tabular-nums {
@@ -93,6 +290,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

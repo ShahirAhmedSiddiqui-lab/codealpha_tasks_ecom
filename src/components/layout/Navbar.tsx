@@ -117,11 +117,11 @@ export function Navbar() {
   ];
 
   return (
-    <header className="bg-white border-b border-[#E5E9F0] relative z-40">
+    <header className="bg-white/95 backdrop-blur-md border-b border-[#E5E9F0] sticky top-0 z-40 transition-shadow duration-200">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
         {/* Desktop Row 1 */}
         <div className="hidden md:flex items-center justify-between gap-6 h-20">
-          <Link to="/" aria-label="Bloop Home" className="shrink-0">
+          <Link to="/" aria-label="Bloop Home" className="shrink-0 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]">
             <BloopLogo size="md" showTagline />
           </Link>
 
@@ -144,7 +144,7 @@ export function Navbar() {
             </form>
 
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-[#E5E9F0] shadow-xl overflow-hidden z-50">
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-[#E5E9F0] shadow-xl overflow-hidden z-50 bloop-dropdown-in">
                 <div className="px-4 py-2 text-xs font-semibold text-slate-400 border-b border-[#E5E9F0]">
                   Top Matches
                 </div>
@@ -196,7 +196,7 @@ export function Navbar() {
               )}
 
               {user && showAccountMenu && (
-                <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl border border-[#E5E9F0] shadow-xl py-1.5 z-50">
+                <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl border border-[#E5E9F0] shadow-xl py-1.5 z-50 bloop-dropdown-in">
                   <div className="px-4 py-2 border-b border-[#E5E9F0]">
                     <p className="text-sm font-semibold text-[#0A1A3A] truncate">{user.name}</p>
                     <p className="text-xs text-slate-500 truncate">{user.email}</p>
@@ -227,8 +227,8 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={async () => {
+                      navigate('/', { replace: true });
                       await logout();
-                      navigate('/');
                     }}
                     className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer text-left"
                   >
@@ -241,12 +241,15 @@ export function Navbar() {
 
             <Link
               to="/wishlist"
-              className="relative flex flex-col items-center gap-0.5 text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap"
+              className="group relative flex flex-col items-center gap-0.5 text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap"
             >
               <div className="relative">
-                <Heart className="w-5 h-5" />
+                <Heart className="w-5 h-5 transition-transform duration-150 group-hover:scale-110" />
                 {wishlistIds.length > 0 && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#0A1A3A] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span
+                    key={wishlistIds.length}
+                    className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#0A1A3A] text-white text-[10px] font-bold flex items-center justify-center tabular-nums bloop-badge-pop"
+                  >
                     {wishlistIds.length}
                   </span>
                 )}
@@ -256,12 +259,15 @@ export function Navbar() {
 
             <Link
               to="/cart"
-              className="relative flex flex-col items-center gap-0.5 text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap"
+              className="group relative flex flex-col items-center gap-0.5 text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap"
             >
               <div className="relative">
-                <ShoppingCart className="w-5 h-5" />
+                <ShoppingCart className="w-5 h-5 transition-transform duration-150 group-hover:scale-110" />
                 {itemCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1E6BFF] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span
+                    key={itemCount}
+                    className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1E6BFF] text-white text-[10px] font-bold flex items-center justify-center tabular-nums bloop-badge-pop"
+                  >
                     {itemCount}
                   </span>
                 )}
@@ -286,10 +292,11 @@ export function Navbar() {
         >
           <Link
             to="/"
-            className={`h-full inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+            data-active={location.pathname === '/'}
+            className={`bloop-nav-link h-full inline-flex items-center transition-colors whitespace-nowrap shrink-0 ${
               location.pathname === '/'
-                ? 'border-[#1E6BFF] text-[#1E6BFF] font-semibold'
-                : 'border-transparent text-[#0A1A3A] hover:text-[#1E6BFF]'
+                ? 'text-[#1E6BFF] font-semibold'
+                : 'text-[#0A1A3A] hover:text-[#1E6BFF]'
             }`}
           >
             Home
@@ -300,14 +307,14 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setShowMegaMenu((v) => !v)}
-              className="h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="bloop-nav-link h-full inline-flex items-center gap-1 text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Categories
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showMegaMenu ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showMegaMenu ? 'rotate-180' : ''}`} />
             </button>
 
             {showMegaMenu && (
-              <div className="absolute left-0 top-full mt-0 w-[440px] bg-white rounded-b-2xl border border-[#E5E9F0] shadow-xl p-5 z-50">
+              <div className="absolute left-0 top-full mt-0 w-[440px] bg-white rounded-b-2xl border border-[#E5E9F0] shadow-xl p-5 z-50 bloop-dropdown-in">
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-display font-semibold text-sm text-[#0A1A3A]">Browse All Categories</span>
                   <Link to="/shop" className="text-xs font-medium text-[#1E6BFF] hover:underline">
@@ -319,7 +326,7 @@ export function Navbar() {
                     <Link
                       key={cat}
                       to={`/shop?category=${encodeURIComponent(cat)}`}
-                      className="px-3 py-2.5 rounded-xl bg-[#F5F7FA] hover:bg-blue-50 text-sm font-medium text-[#0A1A3A] hover:text-[#1E6BFF] transition-colors"
+                      className="px-3 py-2.5 rounded-xl bg-[#F5F7FA] hover:bg-blue-50 text-sm font-medium text-[#0A1A3A] hover:text-[#1E6BFF] hover:translate-x-0.5 transition-all duration-150"
                     >
                       {cat}
                     </Link>
@@ -333,10 +340,11 @@ export function Navbar() {
             <Link
               key={link.label}
               to={link.to}
-              className={`h-full inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              data-active={link.active}
+              className={`bloop-nav-link h-full inline-flex items-center transition-colors whitespace-nowrap shrink-0 ${
                 link.active
-                  ? 'border-[#1E6BFF] text-[#1E6BFF] font-semibold'
-                  : 'border-transparent text-[#0A1A3A] hover:text-[#1E6BFF]'
+                  ? 'text-[#1E6BFF] font-semibold'
+                  : 'text-[#0A1A3A] hover:text-[#1E6BFF]'
               }`}
             >
               {link.label}
@@ -421,8 +429,8 @@ export function Navbar() {
       {/* Mobile Slide-Out Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-[#0A1A3A]/50" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col p-5 overflow-y-auto">
+          <div className="fixed inset-0 bg-[#0A1A3A]/50 backdrop-blur-[2px] bloop-backdrop-in" onClick={() => setMobileMenuOpen(false)} />
+          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col p-5 overflow-y-auto bloop-drawer-left">
             <div className="flex items-center justify-between pb-4 border-b border-[#E5E9F0]">
               <BloopLogo size="sm" showTagline />
               <button
@@ -471,9 +479,9 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await logout();
                       setMobileMenuOpen(false);
-                      navigate('/');
+                      navigate('/', { replace: true });
+                      await logout();
                     }}
                     className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50"
                   >

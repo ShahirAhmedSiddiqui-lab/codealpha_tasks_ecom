@@ -13,6 +13,7 @@ import {
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { BloopLogo } from '../common/BloopLogo';
+import { PageTransition } from '../common/MotionPrimitives';
 
 export function AdminLayout({ children, title }: { children: React.ReactNode; title: string }) {
   const { user, logout } = useAuth();
@@ -93,8 +94,8 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
           type="button"
           title="Logout"
           onClick={async () => {
+            navigate('/', { replace: true });
             await logout();
-            navigate('/');
           }}
           className={`w-full flex items-center ${compact ? 'justify-center px-2' : 'gap-3 px-3.5'} h-10 rounded-xl text-sm text-red-300 hover:bg-red-500/15 cursor-pointer`}
         >
@@ -120,8 +121,8 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
       {/* Mobile Drawer */}
       {mobileDrawer && (
         <div className="fixed inset-0 z-50 sm:hidden flex">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileDrawer(false)} />
-          <div className="relative w-64 h-full z-10">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] bloop-backdrop-in" onClick={() => setMobileDrawer(false)} />
+          <div className="relative w-64 h-full z-10 bloop-drawer-left">
             <button
               type="button"
               onClick={() => setMobileDrawer(false)}
@@ -156,7 +157,9 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto">
+          <PageTransition routeKey={location.pathname}>{children}</PageTransition>
+        </main>
       </div>
     </div>
   );

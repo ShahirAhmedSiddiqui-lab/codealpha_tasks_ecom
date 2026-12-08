@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, SlidersHorizontal, Star, X } from 'lucide-react';
 import { apiGetCached, getCachedApiData, preloadImages } from '../api/client';
 import { EmptyState, ProductCardSkeleton } from '../components/common/Feedback';
+import { BLOOP_EASE } from '../components/common/MotionPrimitives';
 import { ProductCard } from '../components/common/ProductCard';
 import type { Product } from '../types';
 import { CATEGORIES, formatCurrency } from '../utils/format';
@@ -296,17 +298,24 @@ export function ShopPage() {
                 Filters
               </button>
 
-              {activeChips.map((chip) => (
-                <button
-                  key={chip.label}
-                  type="button"
-                  onClick={chip.onClear}
-                  className="h-8 px-3 rounded-full bg-[#EBF3FF] text-[#1E6BFF] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-blue-100 cursor-pointer"
-                >
-                  <span>{chip.label}</span>
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ))}
+              <AnimatePresence initial={false}>
+                {activeChips.map((chip) => (
+                  <motion.button
+                    key={chip.label}
+                    layout
+                    initial={{ opacity: 0, scale: 0.88 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.16, ease: BLOOP_EASE }}
+                    type="button"
+                    onClick={chip.onClear}
+                    className="h-8 px-3 rounded-full bg-[#EBF3FF] text-[#1E6BFF] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-blue-100 active:scale-95 transition-colors cursor-pointer"
+                  >
+                    <span>{chip.label}</span>
+                    <X className="w-3.5 h-3.5" />
+                  </motion.button>
+                ))}
+              </AnimatePresence>
             </div>
 
             <div className="flex items-center gap-2 ml-auto">
@@ -347,7 +356,7 @@ export function ShopPage() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                 {products.map((product, idx) => (
-                  <ProductCard key={product.id} product={product} priority={idx < 12} />
+                  <ProductCard key={product.id} product={product} priority={idx < 12} index={idx} />
                 ))}
               </div>
 
@@ -417,8 +426,8 @@ export function ShopPage() {
       {/* Mobile Slide-Up Filter Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end">
-          <div className="fixed inset-0 bg-[#0A1A3A]/50" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="relative bg-white rounded-t-3xl max-h-[85vh] overflow-y-auto p-5 shadow-2xl">
+          <div className="fixed inset-0 bg-[#0A1A3A]/50 backdrop-blur-[2px] bloop-backdrop-in" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="relative bg-white rounded-t-3xl max-h-[85vh] overflow-y-auto p-5 shadow-2xl bloop-drawer-up">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E5E9F0]">
               <span className="font-display font-bold text-base text-[#0A1A3A]">Filter Products</span>
               <button

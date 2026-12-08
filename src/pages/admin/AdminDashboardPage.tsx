@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { AlertTriangle, DollarSign, Package, ShoppingBag, Users } from 'lucide-react';
 import { apiFetch } from '../../api/client';
+import { BLOOP_EASE } from '../../components/common/MotionPrimitives';
 import { ProductImage } from '../../components/common/ProductImage';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import type { AdminStats, Product } from '../../types';
@@ -82,10 +84,14 @@ export function AdminDashboardPage() {
               icon: ShoppingBag,
               tint: 'bg-amber-50 text-amber-600',
             },
-          ].map((card) => {
+          ].map((card, idx) => {
             const Icon = card.icon;
             return (
-              <div key={card.label} className="bg-white rounded-2xl border border-[#E5E9F0] p-5 flex items-center gap-4">
+              <div
+                key={card.label}
+                style={{ '--stagger-index': idx } as React.CSSProperties}
+                className="bg-white rounded-2xl border border-[#E5E9F0] bloop-card-shadow bloop-stagger-card hover:-translate-y-0.5 p-5 flex items-center gap-4"
+              >
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${card.tint}`}>
                   <Icon className="w-6 h-6" />
                 </div>
@@ -109,16 +115,19 @@ export function AdminDashboardPage() {
             </div>
 
             <div className="h-52 flex items-end gap-3 pt-4 border-b border-[#E5E9F0]">
-              {(stats?.salesLast7Days || []).map((day) => {
+              {(stats?.salesLast7Days || []).map((day, idx) => {
                 const heightPct = Math.max(6, Math.round((day.sales / maxSale) * 100));
                 return (
                   <div key={day.date} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
                     <div className="text-[11px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
                       {formatCurrency(day.sales)}
                     </div>
-                    <div
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ duration: 0.42, delay: idx * 0.04, ease: BLOOP_EASE }}
                       title={`${day.date}: ${formatCurrency(day.sales)} (${day.orders} orders)`}
-                      className="w-full max-w-[42px] rounded-t-lg bloop-gradient transition-all duration-200"
+                      className="w-full max-w-[42px] rounded-t-lg bloop-gradient origin-bottom group-hover:opacity-90 transition-opacity"
                       style={{ height: `${heightPct}%` }}
                     />
                     <span className="text-xs font-medium text-slate-500 pb-2">{day.label}</span>

@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus, ShieldCheck, Trash2, Truck } from 'lucide-react';
 import { EmptyState } from '../components/common/Feedback';
+import { BLOOP_EASE } from '../components/common/MotionPrimitives';
 import { ProductImage } from '../components/common/ProductImage';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -46,73 +48,80 @@ export function CartPage() {
       <div className="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Cart Line Items */}
         <div className="lg:col-span-8 space-y-4">
-          {items.map(({ product, quantity }) => {
-            const maxQty = Math.min(product.stock, 10);
-            return (
-              <div
-                key={product.id}
-                className="bg-white rounded-2xl border border-[#E5E9F0] p-4 flex items-center gap-4"
-              >
-                <Link
-                  to={`/product/${product.slug}`}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#E5E9F0] bg-white p-1.5 shrink-0"
+          <AnimatePresence initial={false}>
+            {items.map(({ product, quantity }) => {
+              const maxQty = Math.min(product.stock, 10);
+              return (
+                <motion.div
+                  key={product.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: -24, scale: 0.97 }}
+                  transition={{ duration: 0.2, ease: BLOOP_EASE }}
+                  className="bg-white rounded-2xl border border-[#E5E9F0] bloop-card-shadow p-4 flex items-center gap-4"
                 >
-                  <ProductImage src={product.images[0]} alt={product.name} category={product.category} />
-                </Link>
-
-                <div className="flex-1 min-w-0 space-y-1">
                   <Link
                     to={`/product/${product.slug}`}
-                    className="font-display font-semibold text-sm sm:text-base text-[#0A1A3A] hover:text-[#1E6BFF] line-clamp-1"
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#E5E9F0] bg-white p-1.5 shrink-0 overflow-hidden"
                   >
-                    {product.name}
+                    <ProductImage src={product.images[0]} alt={product.name} category={product.category} />
                   </Link>
-                  <p className="text-xs text-slate-500">{product.brand || product.category}</p>
-                  <p className="text-sm font-semibold text-[#1E6BFF] tabular-nums">
-                    {formatCurrency(product.price)} each
-                  </p>
 
-                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center border border-[#E5E9F0] rounded-xl bg-[#F5F7FA]">
-                      <button
-                        type="button"
-                        disabled={quantity <= 1}
-                        onClick={() => updateQuantity(product.id, quantity - 1)}
-                        aria-label="Decrease quantity"
-                        className="w-9 h-9 flex items-center justify-center text-[#0A1A3A] disabled:opacity-40 cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="w-8 text-center text-sm font-semibold tabular-nums">{quantity}</span>
-                      <button
-                        type="button"
-                        disabled={quantity >= maxQty}
-                        onClick={() => updateQuantity(product.id, quantity + 1)}
-                        aria-label="Increase quantity"
-                        className="w-9 h-9 flex items-center justify-center text-[#0A1A3A] disabled:opacity-40 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <Link
+                      to={`/product/${product.slug}`}
+                      className="font-display font-semibold text-sm sm:text-base text-[#0A1A3A] hover:text-[#1E6BFF] line-clamp-1 transition-colors"
+                    >
+                      {product.name}
+                    </Link>
+                    <p className="text-xs text-slate-500">{product.brand || product.category}</p>
+                    <p className="text-sm font-semibold text-[#1E6BFF] tabular-nums">
+                      {formatCurrency(product.price)} each
+                    </p>
 
-                    <div className="flex items-center gap-4">
-                      <span className="font-display font-bold text-base text-[#0A1A3A] tabular-nums">
-                        {formatCurrency(product.price * quantity)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(product.id)}
-                        aria-label={`Remove ${product.name}`}
-                        className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                      <div className="inline-flex items-center border border-[#E5E9F0] rounded-xl bg-[#F5F7FA]">
+                        <button
+                          type="button"
+                          disabled={quantity <= 1}
+                          onClick={() => updateQuantity(product.id, quantity - 1)}
+                          aria-label="Decrease quantity"
+                          className="w-9 h-9 flex items-center justify-center text-[#0A1A3A] disabled:opacity-40 active:scale-90 transition-transform cursor-pointer"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+                        <button
+                          type="button"
+                          disabled={quantity >= maxQty}
+                          onClick={() => updateQuantity(product.id, quantity + 1)}
+                          aria-label="Increase quantity"
+                          className="w-9 h-9 flex items-center justify-center text-[#0A1A3A] disabled:opacity-40 active:scale-90 transition-transform cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <span className="font-display font-bold text-base text-[#0A1A3A] tabular-nums">
+                          {formatCurrency(product.price * quantity)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(product.id)}
+                          aria-label={`Remove ${product.name}`}
+                          className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 active:scale-90 transition-all cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </div>
 
         {/* Sticky Order Summary */}
@@ -132,7 +141,10 @@ export function CartPage() {
               )}
             </div>
             <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full bloop-gradient rounded-full transition-all" style={{ width: `${progressPct}%` }} />
+              <div
+                className="h-full bloop-gradient rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
           </div>
 
@@ -172,7 +184,7 @@ export function CartPage() {
                 navigate('/checkout');
               }
             }}
-            className="w-full h-12 rounded-xl bloop-gradient text-white font-semibold text-sm hover:opacity-95 transition-opacity cursor-pointer"
+            className="bloop-btn-press w-full h-12 rounded-xl bloop-gradient bloop-gradient-hover text-white font-semibold text-sm cursor-pointer shadow-sm"
           >
             {user ? 'Proceed to Checkout' : 'Sign In to Checkout'}
           </button>

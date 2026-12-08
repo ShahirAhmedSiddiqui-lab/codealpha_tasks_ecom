@@ -20,9 +20,10 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from || '/';
+  const customerTarget = from === '/checkout' ? '/checkout' : '/';
 
   if (user) {
-    return <Navigate to={from} replace />;
+    return <Navigate to={user.role === 'admin' ? '/admin' : customerTarget} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,9 +35,9 @@ export function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      await register(name, email, password, confirmPassword);
+      const created = await register(name, email, password, confirmPassword);
       showToast('Account created! Welcome to Bloop.');
-      navigate(from, { replace: true });
+      navigate(created.role === 'admin' ? '/admin' : customerTarget, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account');
     } finally {

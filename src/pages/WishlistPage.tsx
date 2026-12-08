@@ -29,17 +29,23 @@ export function WishlistPage() {
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {products.map((product) => (
+          {products.map((product, idx) => (
             <div
               key={product.id}
-              className="bg-white rounded-2xl border border-[#E5E9F0] bloop-card-shadow p-4 flex flex-col justify-between"
+              style={{ '--stagger-index': Math.min(idx, 7) } as React.CSSProperties}
+              className="group bg-white rounded-2xl border border-[#E5E9F0] hover:border-[#1E6BFF]/40 bloop-card-shadow bloop-stagger-card hover:-translate-y-1 p-4 flex flex-col justify-between"
             >
               <div>
                 <Link to={`/product/${product.slug}`} className="block aspect-square rounded-xl overflow-hidden mb-3">
-                  <ProductImage src={product.images[0]} alt={product.name} category={product.category} />
+                  <ProductImage
+                    src={product.images[0]}
+                    alt={product.name}
+                    category={product.category}
+                    className="transition-transform duration-300 group-hover:scale-105"
+                  />
                 </Link>
                 <Link to={`/product/${product.slug}`}>
-                  <h2 className="font-display font-semibold text-base text-[#0A1A3A] line-clamp-1 hover:text-[#1E6BFF]">
+                  <h2 className="font-display font-semibold text-base text-[#0A1A3A] line-clamp-1 group-hover:text-[#1E6BFF] transition-colors">
                     {product.name}
                   </h2>
                 </Link>
@@ -54,7 +60,7 @@ export function WishlistPage() {
                   type="button"
                   disabled={product.stock <= 0}
                   onClick={() => addToCart(product, 1)}
-                  className="flex-1 h-10 rounded-xl bloop-gradient text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="bloop-btn-press flex-1 h-10 rounded-xl bloop-gradient bloop-gradient-hover text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
                   {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
@@ -63,7 +69,7 @@ export function WishlistPage() {
                   type="button"
                   onClick={() => toggleWishlist(product.id)}
                   aria-label={`Remove ${product.name}`}
-                  className="w-10 h-10 rounded-xl border border-[#E5E9F0] text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center cursor-pointer"
+                  className="bloop-btn-press w-10 h-10 rounded-xl border border-[#E5E9F0] text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

@@ -312,8 +312,8 @@ export function CheckoutPage() {
                   setPaymentMethod('COD');
                   setStep('review');
                 }}
-                className={`p-4 rounded-2xl border-2 text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                  paymentMethod === 'COD' ? 'border-[#1E6BFF] bg-blue-50/50' : 'border-[#E5E9F0] hover:border-slate-300'
+                className={`p-4 rounded-2xl border-2 text-left flex items-start gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer ${
+                  paymentMethod === 'COD' ? 'border-[#1E6BFF] bg-blue-50/50 shadow-xs' : 'border-[#E5E9F0] hover:border-slate-300'
                 }`}
               >
                 <Banknote className="w-5 h-5 text-[#1E6BFF] mt-0.5 shrink-0" />
@@ -329,8 +329,8 @@ export function CheckoutPage() {
                   setPaymentMethod('CARD');
                   setStep('payment');
                 }}
-                className={`p-4 rounded-2xl border-2 text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                  paymentMethod === 'CARD' ? 'border-[#1E6BFF] bg-blue-50/50' : 'border-[#E5E9F0] hover:border-slate-300'
+                className={`p-4 rounded-2xl border-2 text-left flex items-start gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer ${
+                  paymentMethod === 'CARD' ? 'border-[#1E6BFF] bg-blue-50/50 shadow-xs' : 'border-[#E5E9F0] hover:border-slate-300'
                 }`}
               >
                 <CreditCard className="w-5 h-5 text-[#1E6BFF] mt-0.5 shrink-0" />
@@ -342,7 +342,7 @@ export function CheckoutPage() {
             </div>
 
             {paymentMethod === 'CARD' && (
-              <div className="rounded-2xl bg-[#F5F7FA] border border-[#E5E9F0] p-4 sm:p-5 space-y-4">
+              <div className="rounded-2xl bg-[#F5F7FA] border border-[#E5E9F0] p-4 sm:p-5 space-y-4 bloop-reveal">
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-2.5 rounded-xl text-xs">
                   <div className="flex items-center gap-2 font-semibold">
                     <Info className="w-4 h-4 shrink-0" />
@@ -475,7 +475,7 @@ export function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting || !shippingValid || !cardValid}
-            className="w-full h-12 rounded-xl bloop-gradient text-white font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            className="bloop-btn-press w-full h-12 rounded-xl bloop-gradient bloop-gradient-hover text-white font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed shadow-sm"
           >
             {submitting ? (
               <>

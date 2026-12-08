@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
+  Check,
   ChevronRight,
   Heart,
   Minus,
@@ -13,6 +15,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { apiFetch, apiGetCached, getCachedApiData, preloadImages } from '../api/client';
+import { BLOOP_EASE } from '../components/common/MotionPrimitives';
 import { ProductCard } from '../components/common/ProductCard';
 import { ProductImage } from '../components/common/ProductImage';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +40,7 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'description' | 'reviews'>('description');
   const [loading, setLoading] = useState(true);
+  const [justAdded, setJustAdded] = useState(false);
 
   // Review form state
   const [rating, setRating] = useState(5);
@@ -186,13 +190,24 @@ export function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Image Gallery */}
         <div className="lg:col-span-6 space-y-3">
-          <div className="aspect-square rounded-2xl border border-[#E5E9F0] bg-white p-6 flex items-center justify-center overflow-hidden">
-            <ProductImage
-              src={product.images[selectedImage] || product.images[0]}
-              alt={product.name}
-              category={product.category}
-              priority
-            />
+          <div className="aspect-square rounded-2xl border border-[#E5E9F0] bg-white p-6 flex items-center justify-center overflow-hidden shadow-xs">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedImage}
+                initial={{ opacity: 0.4, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.4, scale: 0.97 }}
+                transition={{ duration: 0.18, ease: BLOOP_EASE }}
+                className="w-full h-full flex items-center justify-center"
+              >
+                <ProductImage
+                  src={product.images[selectedImage] || product.images[0]}
+                  alt={product.name}
+                  category={product.category}
+                  priority
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {product.images.length > 1 && (
@@ -202,8 +217,10 @@ export function ProductDetailPage() {
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImage(idx)}
-                  className={`w-18 h-18 rounded-xl border-2 p-1.5 bg-white shrink-0 cursor-pointer transition-colors ${
-                    selectedImage === idx ? 'border-[#1E6BFF]' : 'border-[#E5E9F0] hover:border-slate-300'
+                  className={`w-18 h-18 rounded-xl border-2 p-1.5 bg-white shrink-0 cursor-pointer transition-all duration-150 active:scale-95 ${
+                    selectedImage === idx
+                      ? 'border-[#1E6BFF] shadow-xs scale-[1.03]'
+                      : 'border-[#E5E9F0] hover:border-slate-300'
                   }`}
                 >
                   <ProductImage src={img} alt={`${product.name} view ${idx + 1}`} category={product.category} />
@@ -308,18 +325,34 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 disabled={outOfStock}
-                onClick={() => addToCart(product, quantity)}
-                className="flex-1 min-w-[160px] h-12 px-6 rounded-xl bloop-gradient text-white font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:opacity-95 transition-opacity cursor-pointer disabled:cursor-not-allowed"
+                onClick={async () => {
+                  if (outOfStock) return;
+                  setJustAdded(true);
+                  setTimeout(() => setJustAdded(false), 1100);
+                  await addToCart(product, quantity);
+                }}
+                className={`bloop-btn-press flex-1 min-w-[160px] h-12 px-6 rounded-xl text-white font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed shadow-sm ${
+                  justAdded ? 'bg-emerald-600' : 'bloop-gradient bloop-gradient-hover'
+                }`}
               >
-                <ShoppingCart className="w-4 h-4" />
-                {outOfStock ? 'Out of Stock' : 'Add to Cart'}
+                {justAdded ? (
+                  <>
+                    <Check className="w-4 h-4 bloop-badge-pop" />
+                    Added to Cart
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-4 h-4" />
+                    {outOfStock ? 'Out of Stock' : 'Add to Cart'}
+                  </>
+                )}
               </button>
 
               <button
                 type="button"
                 disabled={outOfStock}
                 onClick={handleBuyNow}
-                className="flex-1 min-w-[140px] h-12 px-6 rounded-xl border-2 border-[#1E6BFF] text-[#1E6BFF] font-semibold text-sm hover:bg-blue-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                className="bloop-btn-press flex-1 min-w-[140px] h-12 px-6 rounded-xl border-2 border-[#1E6BFF] text-[#1E6BFF] font-semibold text-sm hover:bg-blue-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               >
                 Buy Now
               </button>
@@ -328,13 +361,13 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                className={`bloop-btn-press w-12 h-12 rounded-xl border flex items-center justify-center cursor-pointer ${
                   wishlisted
                     ? 'border-red-200 bg-red-50 text-red-500'
                     : 'border-[#E5E9F0] bg-white text-slate-600 hover:border-red-200 hover:text-red-500'
                 }`}
               >
-                <Heart className={`w-5 h-5 ${wishlisted ? 'fill-red-500' : ''}`} />
+                <Heart className={`w-5 h-5 transition-transform duration-200 ${wishlisted ? 'fill-red-500 scale-115' : ''}`} />
               </button>
             </div>
           </div>
@@ -363,29 +396,43 @@ export function ProductDetailPage() {
           <button
             type="button"
             onClick={() => setActiveTab('description')}
-            className={`pb-3 text-sm sm:text-base font-display font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`relative pb-3 text-sm sm:text-base font-display font-semibold transition-colors cursor-pointer ${
               activeTab === 'description'
-                ? 'border-[#1E6BFF] text-[#1E6BFF]'
-                : 'border-transparent text-slate-500 hover:text-[#0A1A3A]'
+                ? 'text-[#1E6BFF]'
+                : 'text-slate-500 hover:text-[#0A1A3A]'
             }`}
           >
             Product Details
+            {activeTab === 'description' && (
+              <motion.span
+                layoutId="pdpTabUnderline"
+                transition={{ duration: 0.22, ease: BLOOP_EASE }}
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1E6BFF]"
+              />
+            )}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('reviews')}
-            className={`pb-3 text-sm sm:text-base font-display font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`relative pb-3 text-sm sm:text-base font-display font-semibold transition-colors cursor-pointer ${
               activeTab === 'reviews'
-                ? 'border-[#1E6BFF] text-[#1E6BFF]'
-                : 'border-transparent text-slate-500 hover:text-[#0A1A3A]'
+                ? 'text-[#1E6BFF]'
+                : 'text-slate-500 hover:text-[#0A1A3A]'
             }`}
           >
             Customer Reviews ({reviews.length})
+            {activeTab === 'reviews' && (
+              <motion.span
+                layoutId="pdpTabUnderline"
+                transition={{ duration: 0.22, ease: BLOOP_EASE }}
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1E6BFF]"
+              />
+            )}
           </button>
         </div>
 
         {activeTab === 'description' ? (
-          <div className="max-w-3xl space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <div key="desc" className="max-w-3xl space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed bloop-reveal">
             <p>{product.description}</p>
             <div className="pt-2 flex flex-wrap gap-2 text-xs text-slate-500">
               <span>Category: {product.category}</span>
@@ -396,7 +443,7 @@ export function ProductDetailPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div key="revs" className="grid grid-cols-1 lg:grid-cols-12 gap-8 bloop-reveal">
             {/* Rating Summary */}
             <div className="lg:col-span-4 bg-[#F5F7FA] rounded-2xl border border-[#E5E9F0] p-5 space-y-4">
               <div className="flex items-baseline gap-3">
@@ -410,7 +457,13 @@ export function ProductDetailPage() {
                   <div key={row.star} className="flex items-center gap-2.5 text-xs">
                     <span className="w-8 font-semibold text-[#0A1A3A] tabular-nums">{row.star}★</span>
                     <div className="flex-1 h-2 rounded-full bg-white border border-[#E5E9F0] overflow-hidden">
-                      <div className="h-full bg-amber-400 rounded-full" style={{ width: `${row.pct}%` }} />
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.4, ease: BLOOP_EASE }}
+                        className="h-full bg-amber-400 rounded-full origin-left"
+                        style={{ width: `${row.pct}%` }}
+                      />
                     </div>
                     <span className="w-8 text-right text-slate-500 tabular-nums">{row.count}</span>
                   </div>
@@ -529,8 +582,8 @@ export function ProductDetailPage() {
             Related Products
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
+            {related.map((item, idx) => (
+              <ProductCard key={item.id} product={item} index={idx} />
             ))}
           </div>
         </section>

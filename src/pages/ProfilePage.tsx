@@ -199,8 +199,8 @@ export function ProfilePage() {
           <button
             type="button"
             onClick={async () => {
+              navigate('/', { replace: true });
               await logout();
-              navigate('/');
             }}
             className="flex items-center gap-2.5 px-4 h-11 rounded-xl text-sm font-semibold text-red-600 bg-red-50/60 hover:bg-red-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -210,7 +210,7 @@ export function ProfilePage() {
         </aside>
 
         {/* Content */}
-        <div className="lg:col-span-9 bg-white rounded-2xl border border-[#E5E9F0] p-5 sm:p-7">
+        <div key={tab} className="lg:col-span-9 bg-white rounded-2xl border border-[#E5E9F0] p-5 sm:p-7 bloop-reveal">
           {tab === 'details' && (
             <form onSubmit={handleSaveProfile} className="space-y-5 max-w-lg">
               <h2 className="font-display font-semibold text-lg text-[#0A1A3A]">Personal Details</h2>
@@ -313,7 +313,7 @@ export function ProfilePage() {
               {showAddAddr && (
                 <form
                   onSubmit={handleAddAddress}
-                  className="rounded-2xl bg-[#F5F7FA] border border-[#E5E9F0] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  className="rounded-2xl bg-[#F5F7FA] border border-[#E5E9F0] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bloop-reveal"
                 >
                   <input
                     type="text"
